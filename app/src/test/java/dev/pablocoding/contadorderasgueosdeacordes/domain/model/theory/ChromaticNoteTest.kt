@@ -1,5 +1,6 @@
 package dev.pablocoding.contadorderasgueosdeacordes.domain.model.theory
 
+import dev.pablocoding.contadorderasgueosdeacordes.domain.model.tuner.TuningLibrary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -135,5 +136,60 @@ class ChromaticNoteTest {
 
         val (name7, _) = ChromaticWheelData.intervalName(7)
         assertEquals("Perfect 5th", name7)
+    }
+
+    @Test
+    fun openPositionNaturalNotesMatchStandardDiagram() {
+        val openNotes = ChromaticWheelData.OPEN_POSITION_NATURAL_NOTES
+        assertEquals(17, openNotes.size)
+        assertTrue(openNotes.all { it.note.isNatural && it.fret in 0..3 })
+
+        fun stringNotes(stringNumber: Int): List<Pair<Int, String>> =
+            openNotes.filter { it.stringNumber == stringNumber }
+                .map { it.fret to it.note.nameLetters }
+
+        assertEquals(listOf(0 to "E", 1 to "F", 3 to "G"), stringNotes(6))
+        assertEquals(listOf(0 to "A", 2 to "B", 3 to "C"), stringNotes(5))
+        assertEquals(listOf(0 to "D", 2 to "E", 3 to "F"), stringNotes(4))
+        assertEquals(listOf(0 to "G", 2 to "A"), stringNotes(3))
+        assertEquals(listOf(0 to "B", 1 to "C", 3 to "D"), stringNotes(2))
+        assertEquals(listOf(0 to "E", 1 to "F", 3 to "G"), stringNotes(1))
+    }
+
+    @Test
+    fun openPositionMidiMatchesStandardGuitarTuning() {
+        val standardMidi = TuningLibrary.standard.strings
+        for (stringIndex in 0 until 6) {
+            assertEquals(standardMidi[stringIndex], ChromaticWheelData.midiNoteAt(stringIndex, 0))
+        }
+        // High E fret 3 = G4 (67), Low E fret 1 = F2 (41)
+        assertEquals(41, ChromaticWheelData.midiNoteAt(0, 1))
+        assertEquals(67, ChromaticWheelData.midiNoteAt(5, 3))
+    }
+
+    @Test
+    fun openPositionNotesForPitchClassReturnsOctavesOrEmptyForAccidentals() {
+        val eNotes = ChromaticWheelData.openPositionNotesFor(4) // E
+        assertEquals(listOf(40, 52, 64), eNotes.map { it.midiNote })
+        assertEquals(listOf(2, 3, 4), eNotes.map { it.octave })
+
+        val cNotes = ChromaticWheelData.openPositionNotesFor(0) // C
+        assertEquals(listOf(5 to 3, 2 to 1), cNotes.map { it.stringNumber to it.fret })
+        assertEquals(listOf(48, 60), cNotes.map { it.midiNote })
+
+        // Accidental C#/Db does not appear in natural open-position notes
+        assertTrue(ChromaticWheelData.openPositionNotesFor(1).isEmpty())
+    }
+
+    @Test
+    fun singleLineAndOctaveFormattingAdaptToNotationMode() {
+        val cNote = ChromaticWheelData.NOTES[0]
+        assertEquals("C", cNote.singleLineName(NoteNotationMode.LETTERS))
+        assertEquals("Do", cNote.singleLineName(NoteNotationMode.SOLFEGE))
+        assertEquals("C (Do)", cNote.singleLineName(NoteNotationMode.DUAL))
+
+        assertEquals("C3", cNote.displayWithOctave(3, NoteNotationMode.LETTERS))
+        assertEquals("Do3", cNote.displayWithOctave(3, NoteNotationMode.SOLFEGE))
+        assertEquals("C3 (Do3)", cNote.displayWithOctave(3, NoteNotationMode.DUAL))
     }
 }

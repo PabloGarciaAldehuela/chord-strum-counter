@@ -25,11 +25,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -161,8 +160,9 @@ fun ChromaticClockScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Navigation Tabs between Companion Learning Views
-                SecondaryTabRow(
+                SecondaryScrollableTabRow(
                     selectedTabIndex = uiState.selectedTab,
+                    edgePadding = 8.dp,
                     containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
                     contentColor = AmberGold,
                     indicator = {
@@ -177,35 +177,50 @@ fun ChromaticClockScreen(
                         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
                 ) {
                     Tab(
-                        selected = uiState.selectedTab == 0,
-                        onClick = { viewModel.setSelectedTab(0) },
+                        selected = uiState.selectedTab == ChromaticClockViewModel.TAB_FRETBOARD,
+                        onClick = { viewModel.setSelectedTab(ChromaticClockViewModel.TAB_FRETBOARD) },
                         text = {
                             Text(
                                 text = "🎸 Fretboard",
-                                fontWeight = if (uiState.selectedTab == 0) FontWeight.Bold else FontWeight.Normal,
-                                color = if (uiState.selectedTab == 0) AmberGold else MaterialTheme.colorScheme.onSurfaceVariant
+                                maxLines = 1,
+                                fontWeight = if (uiState.selectedTab == ChromaticClockViewModel.TAB_FRETBOARD) FontWeight.Bold else FontWeight.Normal,
+                                color = if (uiState.selectedTab == ChromaticClockViewModel.TAB_FRETBOARD) AmberGold else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     )
                     Tab(
-                        selected = uiState.selectedTab == 1,
-                        onClick = { viewModel.setSelectedTab(1) },
+                        selected = uiState.selectedTab == ChromaticClockViewModel.TAB_OPEN_NOTES,
+                        onClick = { viewModel.setSelectedTab(ChromaticClockViewModel.TAB_OPEN_NOTES) },
+                        text = {
+                            Text(
+                                text = "🎵 Open Notes",
+                                maxLines = 1,
+                                fontWeight = if (uiState.selectedTab == ChromaticClockViewModel.TAB_OPEN_NOTES) FontWeight.Bold else FontWeight.Normal,
+                                color = if (uiState.selectedTab == ChromaticClockViewModel.TAB_OPEN_NOTES) AmberGold else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    )
+                    Tab(
+                        selected = uiState.selectedTab == ChromaticClockViewModel.TAB_INTERVALS,
+                        onClick = { viewModel.setSelectedTab(ChromaticClockViewModel.TAB_INTERVALS) },
                         text = {
                             Text(
                                 text = "📐 Intervals",
-                                fontWeight = if (uiState.selectedTab == 1) FontWeight.Bold else FontWeight.Normal,
-                                color = if (uiState.selectedTab == 1) AmberGold else MaterialTheme.colorScheme.onSurfaceVariant
+                                maxLines = 1,
+                                fontWeight = if (uiState.selectedTab == ChromaticClockViewModel.TAB_INTERVALS) FontWeight.Bold else FontWeight.Normal,
+                                color = if (uiState.selectedTab == ChromaticClockViewModel.TAB_INTERVALS) AmberGold else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     )
                     Tab(
-                        selected = uiState.selectedTab == 2,
-                        onClick = { viewModel.setSelectedTab(2) },
+                        selected = uiState.selectedTab == ChromaticClockViewModel.TAB_THEORY,
+                        onClick = { viewModel.setSelectedTab(ChromaticClockViewModel.TAB_THEORY) },
                         text = {
                             Text(
                                 text = "💡 Key Concept",
-                                fontWeight = if (uiState.selectedTab == 2) FontWeight.Bold else FontWeight.Normal,
-                                color = if (uiState.selectedTab == 2) AmberGold else MaterialTheme.colorScheme.onSurfaceVariant
+                                maxLines = 1,
+                                fontWeight = if (uiState.selectedTab == ChromaticClockViewModel.TAB_THEORY) FontWeight.Bold else FontWeight.Normal,
+                                color = if (uiState.selectedTab == ChromaticClockViewModel.TAB_THEORY) AmberGold else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     )
@@ -215,7 +230,7 @@ fun ChromaticClockScreen(
 
                 // Active Tab Content
                 when (uiState.selectedTab) {
-                    0 -> ChromaticFretboardMap(
+                    ChromaticClockViewModel.TAB_FRETBOARD -> ChromaticFretboardMap(
                         selectedNote = uiState.selectedNote,
                         fretPositions = uiState.fretPositions,
                         notationMode = uiState.notationMode,
@@ -224,7 +239,15 @@ fun ChromaticClockScreen(
                         onWalkStringChanged = { viewModel.setWalkString(it) },
                         onWalkFretChanged = { viewModel.setWalkFret(it) }
                     )
-                    1 -> ChromaticIntervalCalculator(
+                    ChromaticClockViewModel.TAB_OPEN_NOTES -> OpenPositionFretboardCard(
+                        selectedNote = uiState.selectedNote,
+                        selectedOpenPosition = uiState.selectedOpenPosition,
+                        matchingNotes = uiState.openPositionMatches,
+                        notationMode = uiState.notationMode,
+                        isAudioEnabled = uiState.isAudioEnabled,
+                        onNoteTapped = { viewModel.selectOpenPositionNote(it) }
+                    )
+                    ChromaticClockViewModel.TAB_INTERVALS -> ChromaticIntervalCalculator(
                         calcRootPitchClass = uiState.calcRootPitchClass,
                         calcTargetPitchClass = uiState.calcTargetPitchClass,
                         semitones = uiState.semitoneDistance,
@@ -234,7 +257,7 @@ fun ChromaticClockScreen(
                         onTargetSelected = { viewModel.setCalcTarget(it) },
                         onPlayInterval = { viewModel.playPitch(uiState.calcTargetPitchClass) }
                     )
-                    2 -> ChromaticTheoryCards(
+                    ChromaticClockViewModel.TAB_THEORY -> ChromaticTheoryCards(
                         notationMode = uiState.notationMode
                     )
                 }
