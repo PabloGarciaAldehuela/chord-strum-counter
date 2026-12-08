@@ -3,6 +3,7 @@ package dev.pablocoding.contadorderasgueosdeacordes.presentation.components
 import dev.pablocoding.contadorderasgueosdeacordes.domain.model.ChordLibrary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -115,5 +116,52 @@ class ChordDiagramSheetTest {
     fun `shouldAllowSheetDismiss rejects dismiss while pager is actively scrolling`() {
         org.junit.Assert.assertFalse(ChordPagerScrollFilter.shouldAllowSheetDismiss(isScrollInProgress = true))
         assertTrue(ChordPagerScrollFilter.shouldAllowSheetDismiss(isScrollInProgress = false))
+    }
+
+    @Test
+    fun `getChordPracticeTip returns specific tips for F and C instead of generic low-E mute tip`() {
+        val cTip = getChordPracticeTip(ChordLibrary.getChord("C")!!)
+        assertNotNull(cTip)
+        assertTrue("Expected specific C tip, got: $cTip", cTip!!.contains("3rd finger"))
+
+        val fTip = getChordPracticeTip(ChordLibrary.getChord("F")!!)
+        assertNotNull(fTip)
+        assertTrue("Expected mini-barre F tip, got: $fTip", fTip!!.contains("Mini-barre"))
+
+        val miniFTip = getChordPracticeTip(ChordLibrary.getChord("Mini F")!!)
+        assertEquals(fTip, miniFTip)
+    }
+
+    @Test
+    fun `getChordPracticeTip returns tailored tips for F cheats, Bm7 variants, and Stuck 3&4 chords`() {
+        val fmaj7Tip = getChordPracticeTip(ChordLibrary.getChord("Fmaj7")!!)!!
+        assertTrue(fmaj7Tip.contains("open 1st string"))
+
+        val fmaj7CTip = getChordPracticeTip(ChordLibrary.getChord("Fmaj7/C")!!)!!
+        assertTrue(fmaj7CTip.contains("finger 3"))
+
+        val bmTip = getChordPracticeTip(ChordLibrary.getChord("Bm")!!)!!
+        assertTrue(bmTip.contains("Barre strings 1–5"))
+
+        val bm7BarreTip = getChordPracticeTip(ChordLibrary.getChord("Bm7 (Barre)")!!)!!
+        assertEquals(bmTip, bm7BarreTip)
+
+        val bm7Tip = getChordPracticeTip(ChordLibrary.getChord("Bm7")!!)!!
+        assertTrue(bm7Tip.contains("strings 4 (D) and 2 (B) open"))
+
+        val cadd9Tip = getChordPracticeTip(ChordLibrary.getChord("Cadd9")!!)!!
+        assertTrue(cadd9Tip.contains("Anchor fingers 3 (ring) and 4 (pinky)"))
+    }
+
+    @Test
+    fun `getChordPracticeTip falls back to muting tips or null for 6-string chords`() {
+        val dTip = getChordPracticeTip(ChordLibrary.getChord("D")!!)!!
+        assertTrue(dTip.contains("strings 6 (Low E) and 5 (A)"))
+
+        val aTip = getChordPracticeTip(ChordLibrary.getChord("A")!!)!!
+        assertTrue(aTip.contains("Mute string 6 (Low E)"))
+
+        assertNull(getChordPracticeTip(ChordLibrary.getChord("E")!!))
+        assertNull(getChordPracticeTip(ChordLibrary.getChord("G")!!))
     }
 }

@@ -441,15 +441,38 @@ private fun ChordDetailsGuideCard(chord: Chord) {
     }
 }
 
-private fun getChordPracticeTip(chord: Chord): String? = when {
-    chord.name in listOf("Big G", "G5", "Cadd9", "Dsus4", "A7sus4", "A7sus4 (var)", "Em7", "Dadd11/F#", "F6/9") ->
-        "Anchor fingers 3 (ring) and 4 (pinky) on the 3rd fret across transitions for maximum speed."
+private val STUCK_34_CHORD_NAMES = setOf(
+    "Big G", "G5", "Cadd9", "Dsus4", "A7sus4", "A7sus4 (var)", "Em7", "Dadd11/F#", "F6/9"
+)
+
+private const val STUCK_34_TIP =
+    "Anchor fingers 3 (ring) and 4 (pinky) on the 3rd fret across transitions for maximum speed."
+private const val MINI_F_TIP =
+    "Mini-barre strings 1 & 2 at fret 1 with finger 1, keep fingers 2 & 3 curled, and mute strings 5 & 6."
+private const val B_MINOR_BARRE_TIP =
+    "Barre strings 1–5 at fret 2 with finger 1 and lightly mute string 6 (Low E) with its tip."
+
+private val SPECIFIC_CHORD_TIPS = mapOf(
+    "F" to MINI_F_TIP,
+    "Mini F" to MINI_F_TIP,
+    "Fmaj7" to "Keep finger 1 curled so the open 1st string (e) rings cleanly, and mute strings 5 & 6.",
+    "Fmaj7/C" to "Mute string 6 (Low E) with finger 3 and keep finger 1 arched so the open 1st string (e) rings out.",
+    "C" to "Arch your 3rd finger to avoid deadening the open 3rd string.",
+    "Bm" to B_MINOR_BARRE_TIP,
+    "Bm7 (Barre)" to B_MINOR_BARRE_TIP,
+    "Bm7" to "Leave strings 4 (D) and 2 (B) open while muting string 6 (Low E) with your thumb or finger 1."
+)
+
+/**
+ * Returns a practice tip for [chord], prioritizing shape-specific guidance before generic muting rules.
+ */
+internal fun getChordPracticeTip(chord: Chord): String? = when {
+    chord.name in STUCK_34_CHORD_NAMES -> STUCK_34_TIP
+    chord.name in SPECIFIC_CHORD_TIPS -> SPECIFIC_CHORD_TIPS[chord.name]
+    chord.frets.firstOrNull() == -1 && chord.frets.getOrNull(1) == -1 ->
+        "Mute strings 6 (Low E) and 5 (A), or strum from string 4 (D) down."
     chord.frets.firstOrNull() == -1 ->
         "Mute string 6 (Low E) with the tip of your thumb or leave it unstrummed."
-    chord.name == "F" ->
-        "Keep fingers curled cleanly so the high E string can ring out without buzz."
-    chord.name == "C" ->
-        "Arch your 3rd finger to avoid deadening the open 3rd string."
     else -> null
 }
 
