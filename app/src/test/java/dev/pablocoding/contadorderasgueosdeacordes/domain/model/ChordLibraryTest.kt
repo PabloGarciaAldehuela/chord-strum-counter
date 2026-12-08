@@ -99,6 +99,27 @@ class ChordLibraryTest {
         assertEquals("F6/9", ChordLibrary.getChord("F 6/9")?.name)
         assertEquals("G5", ChordLibrary.getChord("Rock G")?.name)
         assertEquals("Big G", ChordLibrary.getChord("Four Finger G")?.name)
+        assertEquals("Fmaj7", ChordLibrary.getChord("F Major 7")?.name)
+        assertEquals("Fmaj7", ChordLibrary.getChord("F maj7")?.name)
+        assertEquals("Fmaj7", ChordLibrary.getChord("F Major 7th")?.name)
+        assertEquals("Fmaj7/C", ChordLibrary.getChord("F Major 7/C")?.name)
+        assertEquals("Fmaj7/C", ChordLibrary.getChord("F Major 7 over C")?.name)
+        assertEquals("Fmaj7/C", ChordLibrary.getChord("F maj7/C")?.name)
+        assertEquals("Mini F", ChordLibrary.getChord("The Mini F Chord")?.name)
+        assertEquals("Mini F", ChordLibrary.getChord("Mini F Chord")?.name)
+        assertEquals("Mini F", ChordLibrary.getChord("Mini-F")?.name)
+        assertEquals("Mini F", ChordLibrary.getChord("F (Mini)")?.name)
+        assertEquals("Bm", ChordLibrary.getChord("Bminor")?.name)
+        assertEquals("Bm", ChordLibrary.getChord("B minor")?.name)
+        assertEquals("Bm", ChordLibrary.getChord("Bmin")?.name)
+        assertEquals("Bm7", ChordLibrary.getChord("Bmin7")?.name)
+        assertEquals("Bm7", ChordLibrary.getChord("B min7")?.name)
+        assertEquals("Bm7", ChordLibrary.getChord("B minor 7")?.name)
+        assertEquals("Bm7 (Barre)", ChordLibrary.getChord("Bm7 Barre")?.name)
+        assertEquals("Bm7 (Barre)", ChordLibrary.getChord("bm7(barre)")?.name)
+        assertEquals("Bm7 (Barre)", ChordLibrary.getChord("Bmin7 (Barre)")?.name)
+        assertEquals("Bm7 (Barre)", ChordLibrary.getChord("Barred Bm7")?.name)
+        assertEquals("Fmaj7/C", ChordLibrary.getChord("  F Major 7/C  ")?.name)
     }
 
     @Test
@@ -138,5 +159,60 @@ class ChordLibraryTest {
         val f69 = ChordLibrary.getChord("F6/9")!!
         assertEquals(listOf(-1, -1, 3, 2, 3, 3), f69.frets)
         assertEquals(listOf(0, 0, 2, 1, 3, 4), f69.fingers)
+    }
+
+    @Test
+    fun `f chord cheat voicings match expected frets and fingers`() {
+        val fmaj7 = ChordLibrary.getChord("Fmaj7")!!
+        assertEquals("F Major 7", fmaj7.fullName)
+        assertEquals(listOf(-1, -1, 3, 2, 1, 0), fmaj7.frets)
+        assertEquals(listOf(0, 0, 3, 2, 1, 0), fmaj7.fingers)
+
+        val fmaj7OverC = ChordLibrary.getChord("Fmaj7/C")!!
+        assertEquals("F Major 7 over C", fmaj7OverC.fullName)
+        assertEquals(listOf(-1, 3, 3, 2, 1, 0), fmaj7OverC.frets)
+        assertEquals(listOf(0, 3, 4, 2, 1, 0), fmaj7OverC.fingers)
+
+        val miniF = ChordLibrary.getChord("Mini F")!!
+        assertEquals("F Major (The Mini F Chord)", miniF.fullName)
+        assertEquals(listOf(-1, -1, 3, 2, 1, 1), miniF.frets)
+        assertEquals(listOf(0, 0, 3, 2, 1, 1), miniF.fingers)
+    }
+
+    @Test
+    fun `b minor and b minor 7 voicings match expected frets and fingers`() {
+        val bm = ChordLibrary.getChord("Bm")!!
+        assertEquals(listOf(-1, 2, 4, 4, 3, 2), bm.frets)
+        assertEquals(listOf(0, 1, 3, 4, 2, 1), bm.fingers)
+
+        val bm7 = ChordLibrary.getChord("Bm7")!!
+        assertEquals("B Minor 7th (Open)", bm7.fullName)
+        assertEquals(listOf(-1, 2, 0, 2, 0, 2), bm7.frets)
+        assertEquals(listOf(0, 1, 0, 2, 0, 3), bm7.fingers)
+
+        val bm7Barre = ChordLibrary.getChord("Bm7 (Barre)")!!
+        assertEquals("B Minor 7th (Barre)", bm7Barre.fullName)
+        assertEquals(listOf(-1, 2, 4, 2, 3, 2), bm7Barre.frets)
+        assertEquals(listOf(0, 1, 3, 1, 2, 1), bm7Barre.fingers)
+    }
+
+    @Test
+    fun `all chords pair fretted strings with fingers and unfretted strings with zero`() {
+        for (chord in ChordLibrary.allChords) {
+            chord.frets.zip(chord.fingers).forEachIndexed { index, (fret, finger) ->
+                if (fret > 0) {
+                    assertTrue(
+                        "Fretted string $index on ${chord.name} must assign finger 1..4",
+                        finger in 1..4
+                    )
+                } else {
+                    assertEquals(
+                        "Unfretted string $index on ${chord.name} must assign finger 0",
+                        0,
+                        finger
+                    )
+                }
+            }
+        }
     }
 }
